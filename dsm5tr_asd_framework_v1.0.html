@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSM-5-TR ASD Clinical Evaluation Framework v1.0</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+    :root {
+        --primary-teal: #00796B;
+        --light-teal: #E0F2F1;
+        --bg-color: #F7FBFB;
+        --text-main: #2D3748;
+        --text-muted: #718096;
+        --border-color: #E2E8F0;
+        --alert-red: #C53030;
+        --alert-orange: #C05621;
+        --light-orange: #FFFAF0;
+    }
+
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-main);
+        line-height: 1.5;
+        max-width: 850px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+
+    h1 { color: var(--primary-teal); font-size: 26px; border-bottom: 2px solid var(--light-teal); padding-bottom: 10px; margin-bottom: 25px; }
+    h2 { font-size: 18px; color: var(--primary-teal); margin-top: 0; margin-bottom: 15px; }
+
+    .section { background: #FFFFFF; border: 1px solid var(--border-color); border-left: 5px solid var(--primary-teal); border-radius: 8px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+    .patient-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px; background: #fff; padding: 20px; border-radius: 8px; border: 1px solid var(--border-color); }
+    .input-group { display: flex; flex-direction: column; }
+    .input-group label { font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+    .input-group input[type="text"] { padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 15px; }
+    .guidelines { font-size: 13px; color: var(--text-muted); background-color: #F8FAFC; border-left: 5px solid var(--text-muted); }
+
+    .redflag-section { background: #FFF5F5; border: 1px solid #FED7D7; border-left: 5px solid #C53030; border-radius: 8px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+    .redflag-section h2 { color: #C53030; }
+
+    details { background-color: var(--bg-color); padding: 12px 15px; border-radius: 6px; margin-bottom: 15px; }
+    summary { cursor: pointer; font-weight: 600; color: var(--primary-teal); outline: none; }
+    .redflag-section details { background-color: #FFF5F5; }
+    .redflag-section summary { color: #C53030; }
+
+    .examples-list { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    @media (max-width: 600px) {
+        .examples-list, .patient-grid, .comorbidity-grid { grid-template-columns: 1fr; }
+    }
+
+    label.checkbox-label { display: flex; align-items: flex-start; font-size: 14px; color: var(--text-main); cursor: pointer; }
+    input[type="checkbox"] { margin-top: 3px; margin-right: 10px; width: 16px; height: 16px; accent-color: var(--primary-teal); cursor: pointer; }
+
+    .master-criterion { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background-color: #E0F2F1; border-radius: 6px; margin-top: 10px; border: 1px solid #B2DFDB; gap: 12px; flex-wrap: wrap; }
+    .master-criterion span { font-size: 15px; font-weight: 600; color: #2D3748; }
+    .master-select { padding: 7px 10px; border-radius: 6px; border: 1px solid #B2DFDB; font-size: 14px; font-weight: 600; background-color: #fff; min-width: 160px; margin: 0; max-width: 160px; cursor: pointer; }
+
+    /* Criterion toggle buttons (Met / Not Met / Unsure) */
+    .crit-toggle { display: flex; gap: 6px; flex-wrap: wrap; }
+    .crit-btn {
+        padding: 6px 16px; border-radius: 6px; border: 1.5px solid var(--border-color);
+        font-size: 13px; font-weight: 600; cursor: pointer; background: white;
+        color: var(--text-muted); transition: all 0.15s;
+    }
+    .crit-btn:hover { border-color: #A0AEC0; }
+    .crit-btn.active[data-val="met"] { background: var(--primary-teal); color: white; border-color: var(--primary-teal); }
+    .crit-btn.active[data-val="not_met"] { background: #718096; color: white; border-color: #718096; }
+    .crit-btn.active[data-val="unsure"] { background: var(--alert-orange); color: white; border-color: var(--alert-orange); }
+    /* Severity & specifier toggles */
+    .crit-btn.active[data-val="level1"] { background: #2F855A; color: white; border-color: #2F855A; }
+    .crit-btn.active[data-val="level2"] { background: #C05621; color: white; border-color: #C05621; }
+    .crit-btn.active[data-val="level3"] { background: #C53030; color: white; border-color: #C53030; }
+    .crit-btn.active[data-val="st"], .crit-btn.active[data-val="hf"] { background: var(--primary-teal); color: white; border-color: var(--primary-teal); }
+    /* Generic active for C/D/E present/absent */
+    .crit-btn.active[data-val="present"] { background: var(--primary-teal); color: white; border-color: var(--primary-teal); }
+    .crit-btn.active[data-val="absent"],
+    .crit-btn.active[data-val="not_satisfied"] { background: #718096; color: white; border-color: #718096; }
+
+    select { padding: 10px; border-radius: 6px; border: 1px solid var(--border-color); width: 100%; max-width: 400px; margin-top: 5px; margin-bottom: 10px; font-size: 14px; background-color: #fff; }
+
+    .comorbidity-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; margin-bottom: 20px; }
+    .comorbidity-item { display: flex; flex-direction: column; }
+    .comorbidity-item label { display: block; font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; margin-top: 6px; }
+    .comorbidity-item select { max-width: 100%; margin-bottom: 0; }
+
+    .mandatory-check { background-color: #FFF5F5; border-left: 5px solid #C53030; padding: 15px; border-radius: 6px; margin-bottom: 20px; display: flex; align-items: flex-start; cursor: pointer; }
+    .btn-group { display: flex; gap: 15px; margin-top: 20px; margin-bottom: 40px; flex-wrap: wrap; }
+
+    button { padding: 12px 24px; font-size: 16px; font-weight: 600; border-radius: 6px; border: none; cursor: pointer; transition: all 0.2s ease; }
+    .btn-primary { background-color: #00796B; color: white; }
+    .btn-primary:hover { background-color: #00564D; }
+    .btn-secondary { background-color: #EDF2F7; color: #2D3748; }
+    .btn-secondary:hover { background-color: #E2E8F0; }
+    .btn-pdf { background-color: #2B6CB0; color: white; }
+    .btn-pdf:hover { background-color: #2C5282; }
+    .btn-pdf:disabled { background-color: #90CDF4; cursor: not-allowed; }
+
+    .result-container { display: none; margin-top: 20px; padding: 25px; background: #FFFFFF; border: 2px solid #E2E8F0; border-radius: 8px; }
+
+    /* Page-break safety for PDF — prevents mid-element slicing across pages */
+    #resultBox h3, #resultBox h4, #resultBox p,
+    #resultBox li, #resultBox tr, #resultBox .pdf-block { page-break-inside: avoid; }
+
+    @media print {
+        body { background-color: white; padding: 0; color: black; }
+        .no-print { display: none !important; }
+        .result-container { display: block !important; border: none; padding: 0; margin: 0; }
+    }
+
+    /* === Carpenter-aligned sub-headers === */
+    .sub-header {
+        grid-column: 1 / -1;
+        font-size: 10.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: var(--primary-teal);
+        margin: 10px 0 3px 0;
+        padding: 3px 9px;
+        background: var(--light-teal);
+        border-radius: 3px;
+    }
+    .sub-header:first-child { margin-top: 2px; }
+    .redflag-section .sub-header { background: #FFF5F5; color: #C53030; }
+
+    /* === Evidence source toggles === */
+    .source-toggle-row {
+        display: flex; align-items: center; gap: 6px;
+        margin-top: 9px; padding: 7px 10px;
+        background: #F8FAFC; border-radius: 6px; flex-wrap: wrap;
+    }
+    .source-toggle-row .src-label { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-right: 2px; }
+    .src-btn {
+        padding: 3px 12px; border-radius: 12px; border: 1px solid var(--border-color);
+        font-size: 12px; cursor: pointer; background: white; color: var(--text-muted);
+        transition: all 0.15s; font-weight: 500;
+    }
+    .src-btn.active { background: var(--primary-teal); color: white; border-color: var(--primary-teal); font-weight: 600; }
+
+    /* === Onset pattern block === */
+    .onset-block {
+        margin-top: 11px; padding: 10px 12px;
+        background: #FFFAF0; border-left: 3px solid var(--alert-orange); border-radius: 0 5px 5px 0;
+    }
+    .onset-block .onset-title { font-size: 13px; font-weight: 600; color: var(--alert-orange); margin-bottom: 7px; display: block; }
+    .onset-block .onset-note { font-size: 11px; color: var(--text-muted); margin-top: 6px; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<div class="no-print">
+    <h1>DSM-5-TR ASD Clinical Evaluation Framework</h1>
+    <p style="margin-top:-15px; margin-bottom:6px; font-size:13px; color:#718096;">
+        Designed by <strong style="color:#2D3748;">Dr Mohammad Anas</strong>, Pediatric Neurologist (MD, DrNB) &nbsp;·&nbsp;
+        <span style="color:#00796B;">anasneurology&#64;gmail.com</span> &nbsp;·&nbsp;
+        <span style="color:#A0AEC0;">ORCID 0009-0004-9126-8981</span>
+    </p>
+    <p style="margin:0 0 6px 0; font-size:11px; color:#A0AEC0; line-height:1.5;">
+        v1.0 &nbsp;·&nbsp; Based on DSM-5-TR criteria; clinical structuring informed by Carpenter (2013) &nbsp;·&nbsp;
+        <span style="color:#718096;">CC BY-NC 4.0</span> — Free for clinical &amp; educational use with attribution. Not for commercial redistribution.
+    </p>
+
+    <div style="background:#EBF8FF;border-left:4px solid #3182CE;border-radius:0 6px 6px 0;padding:10px 14px;margin-bottom:18px;font-size:12px;color:#2B6CB0;line-height:1.5;">
+        <strong>Data Notice:</strong> Patient data entered here is stored only in your browser's session memory and is automatically cleared when this tab is closed. No data is transmitted to any server. Use "Clear Patient Data" between patients on shared workstations.
+    </div>
+
+    <div class="patient-grid">
+        <div class="input-group">
+            <label for="ptName">Patient Name</label>
+            <input type="text" id="ptName" class="auto-save" placeholder="Enter name">
+        </div>
+        <div class="input-group">
+            <label for="ptDOB">DOB / Age</label>
+            <input type="text" id="ptDOB" class="auto-save" placeholder="Enter DOB or Age">
+        </div>
+        <div class="input-group">
+            <label for="ptMRN">MRN / ID</label>
+            <input type="text" id="ptMRN" class="auto-save" placeholder="Medical Record Number">
+        </div>
+        <div class="input-group">
+            <label for="ptExaminer">Examiner</label>
+            <input type="text" id="ptExaminer" class="auto-save" placeholder="Attending Clinician">
+        </div>
+    </div>
+
+    <div class="section guidelines">
+        <h2>Clinical Guidelines</h2>
+        <ul style="margin: 0; padding-left: 20px;">
+            <li>For each item: ask caregiver → observe child → if discrepancy, re-check before final decision.</li>
+            <li>If parent report is uncertain or conflicts with observation, prioritize direct clinical observation.</li>
+            <li>Presence of any one feature within a subdomain may indicate that domain is affected; apply clinical judgment.</li>
+            <li>Interpret behaviors relative to developmental age and language level.</li>
+            <li>Symptoms should result in functional impairment in social, academic, or adaptive domains.</li>
+            <li>History of regression (language, social, motor, or adaptive) should be specifically assessed.</li>
+            <li>Mark a criterion <strong>Unsure</strong> when evidence is ambiguous — any Unsure criterion will generate an Indeterminate result requiring further assessment.</li>
+        </ul>
+    </div>
+
+    <div class="section">
+        <h2>A1 – Social-Emotional Reciprocity</h2>
+        <details>
+            <summary>View Clinical Exemplars</summary>
+            <p style="font-size:12px;color:var(--text-muted);margin:8px 0 10px 0;padding:7px 10px;background:#F8FAFC;border-radius:4px;line-height:1.5;">Multiple ticked items may reflect the same underlying deficit — consider the pattern as a whole, not the count.</p>
+            <div class="examples-list">
+                <div class="sub-header">Abnormal social approach</div>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a1_approach" class="auto-save"> Abnormal social approach (e.g. intrusive touching, unexpected licking of others)</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a1_tool" class="auto-save"> Uses others as tools</label>
+                <div class="sub-header">Failure of normal back-and-forth conversation</div>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a1_onesided" class="auto-save"> One-sided conversation or monologue; tangential speech</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a1_outofcontext" class="auto-save"> Conversational responses that fail to follow reciprocal social context (e.g. ignores conversational bids, impaired topic maintenance)</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a1_clarify" class="auto-save"> Does not clarify when misunderstood or provide background information in conversation</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a1_name" class="auto-save"> Failure or inconsistent response to name or direct verbal bids (after excluding hearing/attention)</label>
+                <div class="sub-header">Reduced sharing of interests</div>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a1_sharing" class="auto-save"> Reduced sharing of interests</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a1_showbring" class="auto-save"> Does not spontaneously show, bring, or direct others' attention to objects of interest</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a1_joint" class="auto-save"> Lack of joint attention (initiating or responding)</label>
+                <div class="sub-header">Reduced sharing of emotions / affect</div>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a1_smile" class="auto-save"> Lack of responsive social smile (failure to smile back when smiled at)</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a1_enjoyment" class="auto-save"> Failure to share enjoyment, excitement, or achievements with others</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a1_praise" class="auto-save"> Failure to respond to praise or acknowledgment</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a1_pleasure" class="auto-save"> Does not show pleasure in social interactions</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a1_reciprocity" class="auto-save"> Reduced or absent emotional reciprocity</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a1_comfort" class="auto-save"> Failure to offer comfort to others</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a1_contact" class="auto-save"> Indifference or aversion to physical contact and affection</label>
+                <div class="sub-header">Lack of initiation of social interaction</div>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a1_initiation" class="auto-save"> Reduced social initiation (interacts mainly for needs)</label>
+                <div class="sub-header">Poor social imitation</div>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a1_imitation" class="auto-save"> Poor social imitation; failure to engage in simple social games</label>
+                <div class="sub-header">High-functioning / masking presentations</div>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a1_scripted" class="auto-save"> Scripted or rehearsed social responses masking underlying difficulty <span style="font-size:11px;color:#2B6CB0;font-weight:600;">(HF)</span></label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a1_exhaustion" class="auto-save"> Exhaustion or meltdowns after social settings despite appearing regulated in-session <span style="font-size:11px;color:#2B6CB0;font-weight:600;">(HF)</span></label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a1_fitsocial" class="auto-save"> Intense motivation to fit in socially with limited intuitive grasp of social rules <span style="font-size:11px;color:#2B6CB0;font-weight:600;">(HF)</span></label>
+            </div>
+        </details>
+        <p style="font-size:12px;color:var(--text-muted);margin:8px 0 2px 0;">Before marking Met: are these behaviors clearly atypical for developmental age and present across more than one setting?</p>
+        <div class="master-criterion">
+            <span>Criterion A1 status</span>
+            <div class="crit-toggle">
+                <button type="button" class="crit-btn" data-val="met" onclick="setVal('A1','met',this)">Met</button>
+                <button type="button" class="crit-btn" data-val="not_met" onclick="setVal('A1','not_met',this)">Not Met</button>
+                <button type="button" class="crit-btn" data-val="unsure" onclick="setVal('A1','unsure',this)">Unsure</button>
+            </div>
+            <input type="hidden" id="A1" class="auto-save" value="">
+        </div>
+        <div class="source-toggle-row">
+            <span class="src-label">Evidence source:</span>
+            <button type="button" class="src-btn" onclick="setSrc('A1','Observed',this)">Observed</button>
+            <button type="button" class="src-btn" onclick="setSrc('A1','Reported',this)">Reported</button>
+            <button type="button" class="src-btn active" onclick="setSrc('A1','Both',this)">Both</button>
+            <input type="hidden" id="src_A1" class="auto-save" value="Both">
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>A2 – Nonverbal Communication</h2>
+        <details>
+            <summary>View Clinical Exemplars</summary>
+            <p style="font-size:12px;color:var(--text-muted);margin:8px 0 10px 0;padding:7px 10px;background:#F8FAFC;border-radius:4px;line-height:1.5;">Multiple ticked items may reflect the same underlying deficit — consider the pattern as a whole, not the count.</p>
+            <div class="examples-list">
+                <div class="sub-header">Eye contact</div>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a2_eyecontact" class="auto-save"> Poor eye contact</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a2_obliquegaze" class="auto-save"> Atypical gaze use during interaction (e.g. averted, oblique, or fleeting)</label>
+                <div class="sub-header">Body posture &amp; gestures</div>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a2_gesture" class="auto-save"> Poor gesture use (e.g. limited pointing, waving, nodding, or head shaking)</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a2_pointing" class="auto-save"> Impaired use of pointing (including absent, reduced, or instrumental pointing such as hand-over-hand)</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a2_posture" class="auto-save"> Atypical body orientation during social interaction (e.g. facing away from listener)</label>
+                <div class="sub-header">Facial expression &amp; prosody</div>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a2_facial" class="auto-save"> Limited or exaggerated facial expression</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a2_warmth" class="auto-save"> Lack of warm, joyful expressions directed at others</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a2_prosody" class="auto-save"> Abnormal prosody, volume, pitch, rate, or intonation in speech</label>
+                <div class="sub-header">Understanding &amp; use of affect</div>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a2_ownaffect" class="auto-save"> Limited ability to communicate own affect through expressions, tone, or gesture</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a2_expressions" class="auto-save"> Impaired understanding of others' facial expressions or nonverbal cues</label>
+                <div class="sub-header">Coordinated verbal &amp; nonverbal communication</div>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a2_integration" class="auto-save"> Poor integration of eye contact, gestures, and speech</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a2_learnedeye" class="auto-save"> Eye contact appears adequate on brief observation but reported as effortful or learned <span style="font-size:11px;color:#2B6CB0;font-weight:600;">(HF)</span></label>
+            </div>
+        </details>
+        <p style="font-size:12px;color:var(--text-muted);margin:8px 0 2px 0;">Before marking Met: are these behaviors clearly atypical for developmental age and present across more than one setting?</p>
+        <div class="master-criterion">
+            <span>Criterion A2 status</span>
+            <div class="crit-toggle">
+                <button type="button" class="crit-btn" data-val="met" onclick="setVal('A2','met',this)">Met</button>
+                <button type="button" class="crit-btn" data-val="not_met" onclick="setVal('A2','not_met',this)">Not Met</button>
+                <button type="button" class="crit-btn" data-val="unsure" onclick="setVal('A2','unsure',this)">Unsure</button>
+            </div>
+            <input type="hidden" id="A2" class="auto-save" value="">
+        </div>
+        <div class="source-toggle-row">
+            <span class="src-label">Evidence source:</span>
+            <button type="button" class="src-btn" onclick="setSrc('A2','Observed',this)">Observed</button>
+            <button type="button" class="src-btn" onclick="setSrc('A2','Reported',this)">Reported</button>
+            <button type="button" class="src-btn active" onclick="setSrc('A2','Both',this)">Both</button>
+            <input type="hidden" id="src_A2" class="auto-save" value="Both">
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>A3 – Relationships</h2>
+        <details>
+            <summary>View Clinical Exemplars</summary>
+            <p style="font-size:12px;color:var(--text-muted);margin:8px 0 10px 0;padding:7px 10px;background:#F8FAFC;border-radius:4px;line-height:1.5;">Multiple ticked items may reflect the same underlying deficit — consider the pattern as a whole, not the count.</p>
+            <div class="examples-list">
+                <div class="sub-header">Difficulties adjusting behavior to social contexts</div>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a3_adjusting" class="auto-save"> Difficulty adjusting behavior to social context</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a3_disinhibited" class="auto-save"> Context-incongruent or socially disinhibited behavior; unaware of social conventions</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a3_lackofinterest" class="auto-save"> Does not notice another person's lack of interest in an activity</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a3_distress" class="auto-save"> Does not integrate others' emotional states into ongoing interaction</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a3_impact" class="auto-save"> Limited recognition of how own behavior impacts others emotionally</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a3_notwelcome" class="auto-save"> Does not recognize when not welcome in an interaction or play setting</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a3_inapprop_emotion" class="auto-save"> Inappropriate expressions of emotion in social context (e.g. laughing or smiling out of context)</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a3_teased" class="auto-save"> Unaware of being teased or ridiculed by other children</label>
+                <div class="sub-header">Difficulties in sharing imaginative play</div>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a3_imaginative" class="auto-save"> Lack of imaginative play with peers (&gt;4y)</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a3_turntaking" class="auto-save"> Unable to take turns in social interaction or games</label>
+                <div class="sub-header">Difficulties in making friends</div>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a3_cooperative" class="auto-save"> No cooperative play (&gt;2y)</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a3_friends" class="auto-save"> No preferred friends; does not try to establish friendships</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a3_agepeers" class="auto-save"> Does not play with age-appropriate peers; gravitates to older, younger, or adults only</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a3_peerresponse" class="auto-save"> Fails to sustain interactions initiated by peers</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a3_cues" class="auto-save"> Difficulty using social cues to guide behavior in peer relationships</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a3_directive" class="auto-save"> Has interest in friendship but interactions are extremely directive, rigid, or one-sided</label>
+                <div class="sub-header">Absence of interest in others</div>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a3_peerinterest" class="auto-save"> Limited interest in peers; does not try to attract attention of others</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a3_solitary" class="auto-save"> Prefers solitary play</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a3_aloof" class="auto-save"> Withdrawn, aloof, or indifferent to social environment; in own world</label>
+                <div class="sub-header">High-functioning / masking presentations</div>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a3_mimics" class="auto-save"> Mimics peers' behavior, language, or interests without genuine comprehension <span style="font-size:11px;color:#2B6CB0;font-weight:600;">(HF)</span></label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_a3_unstructured" class="auto-save"> Seeks social belonging but interactions break down in unstructured or novel settings <span style="font-size:11px;color:#2B6CB0;font-weight:600;">(HF)</span></label>
+            </div>
+        </details>
+        <p style="font-size:12px;color:var(--text-muted);margin:8px 0 2px 0;">Before marking Met: are these behaviors clearly atypical for developmental age and present across more than one setting?</p>
+        <div class="master-criterion">
+            <span>Criterion A3 status</span>
+            <div class="crit-toggle">
+                <button type="button" class="crit-btn" data-val="met" onclick="setVal('A3','met',this)">Met</button>
+                <button type="button" class="crit-btn" data-val="not_met" onclick="setVal('A3','not_met',this)">Not Met</button>
+                <button type="button" class="crit-btn" data-val="unsure" onclick="setVal('A3','unsure',this)">Unsure</button>
+            </div>
+            <input type="hidden" id="A3" class="auto-save" value="">
+        </div>
+        <div class="source-toggle-row">
+            <span class="src-label">Evidence source:</span>
+            <button type="button" class="src-btn" onclick="setSrc('A3','Observed',this)">Observed</button>
+            <button type="button" class="src-btn" onclick="setSrc('A3','Reported',this)">Reported</button>
+            <button type="button" class="src-btn active" onclick="setSrc('A3','Both',this)">Both</button>
+            <input type="hidden" id="src_A3" class="auto-save" value="Both">
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>B1 – Repetitive Speech or Movements</h2>
+        <details>
+            <summary>View Clinical Exemplars</summary>
+            <p style="font-size:12px;color:var(--text-muted);margin:8px 0 10px 0;padding:7px 10px;background:#F8FAFC;border-radius:4px;line-height:1.5;">Multiple ticked items may reflect the same underlying deficit — consider the pattern as a whole, not the count.</p>
+            <div class="examples-list">
+                <div class="sub-header">Stereotyped or repetitive speech</div>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b1_echolalia" class="auto-save"> Echolalia (immediate or delayed repetition of words, phrases, songs, or dialogue)</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b1_pronoun" class="auto-save"> Pronoun reversal (e.g. uses "you" for "I")</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b1_selfname" class="auto-save"> Refers to self by own name rather than "I"</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b1_idiosyncratic" class="auto-save"> Idiosyncratic or metaphorical phrases (language with meaning only to those familiar with the individual)</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b1_pedantic" class="auto-save"> Pedantic, formal, or adult-like speech ("little professor" quality)</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b1_rote" class="auto-save"> Use of rote or memorized scripts outside functional context</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b1_persevlang" class="auto-save"> Perseverative language not tied to a topic (for topic perseveration, see B3)</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b1_vocalizations" class="auto-save"> Repetitive vocalizations, unusual squealing, or repetitive humming</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b1_squeals" class="auto-save"> Infantile jargon or gibberish persisting beyond 24 months</label>
+                <div class="sub-header">Stereotyped or repetitive motor movements</div>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b1_flapping" class="auto-save"> Hand flapping, finger flicking, clapping, or twisting</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b1_rocking" class="auto-save"> Rocking, swaying, or dipping</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b1_spinning" class="auto-save"> Spinning of self</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b1_tensing" class="auto-save"> Intense body tensing</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b1_grimacing" class="auto-save"> Unusual facial grimacing</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b1_bruxism" class="auto-save"> Excessive teeth grinding (bruxism)</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b1_toewalking" class="auto-save"> Toe walking or full body posturing</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b1_earscover" class="auto-save"> Repetitively covers ears (if in response to sound, consider B4)</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b1_picking" class="auto-save"> Repetitive picking at skin or objects (if tactile sensory-driven, consider B4)</label>
+                <div class="sub-header">Stereotyped or repetitive use of objects</div>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b1_lining" class="auto-save"> Lining up toys or objects</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b1_nonfunctional" class="auto-save"> Nonfunctional or repetitive manipulation of objects (e.g. repeatedly opening/closing doors, turning lights on and off, dropping or waving objects)</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b1_repetplay" class="auto-save"> Repetitive or stereotyped play patterns with objects or themes (e.g. fixed pretend play scripts)</label>
+            </div>
+        </details>
+        <p style="font-size:12px;color:var(--text-muted);margin:8px 0 2px 0;">Before marking Met: are these behaviors clearly atypical for developmental age and present across more than one setting?</p>
+        <div class="master-criterion">
+            <span>Criterion B1 status</span>
+            <div class="crit-toggle">
+                <button type="button" class="crit-btn" data-val="met" onclick="setVal('B1','met',this)">Met</button>
+                <button type="button" class="crit-btn" data-val="not_met" onclick="setVal('B1','not_met',this)">Not Met</button>
+                <button type="button" class="crit-btn" data-val="unsure" onclick="setVal('B1','unsure',this)">Unsure</button>
+            </div>
+            <input type="hidden" id="B1" class="auto-save" value="">
+        </div>
+        <div class="source-toggle-row">
+            <span class="src-label">Evidence source:</span>
+            <button type="button" class="src-btn" onclick="setSrc('B1','Observed',this)">Observed</button>
+            <button type="button" class="src-btn" onclick="setSrc('B1','Reported',this)">Reported</button>
+            <button type="button" class="src-btn active" onclick="setSrc('B1','Both',this)">Both</button>
+            <input type="hidden" id="src_B1" class="auto-save" value="Both">
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>B2 – Routines / Rituals</h2>
+        <details>
+            <summary>View Clinical Exemplars</summary>
+            <p style="font-size:12px;color:var(--text-muted);margin:8px 0 10px 0;padding:7px 10px;background:#F8FAFC;border-radius:4px;line-height:1.5;">Multiple ticked items may reflect the same underlying deficit — consider the pattern as a whole, not the count.</p>
+            <div class="examples-list">
+                <div class="sub-header">Adherence to routine</div>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b2_rigid" class="auto-save"> Rigid routines; insistence on following specific multi-step sequences</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b2_sameness" class="auto-save"> Insists on same route, same seat, or same food</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b2_rituals" class="auto-save"> Ritualized greetings or fixed daily sequences</label>
+                <div class="sub-header">Ritualized patterns of verbal &amp; nonverbal behavior</div>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b2_questioning" class="auto-save"> Repetitive questioning on a specific topic</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b2_scripted" class="auto-save"> Scripted or ritualized verbal routines</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b2_verbalscript" class="auto-save"> Requires others to follow prescribed verbal scripts or answer questions in a specific way</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b2_compulsive" class="auto-save"> Compulsive motor sequences before actions (e.g. must turn in a circle before entering a room)</label>
+                <div class="sub-header">Excessive resistance to change</div>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b2_transitions" class="auto-save"> Difficulty with transitions between activities or settings</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b2_distress" class="auto-save"> Extreme distress at small changes (e.g. moving items at dinner table, alternate route)</label>
+                <div class="sub-header">Rigid thinking</div>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b2_humor" class="auto-save"> Does not understand humor, jokes, sarcasm, or nonliteral language (&gt;6y)</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b2_rulebound" class="auto-save"> Excessively rigid or rule-bound in behavior or thinking</label>
+            </div>
+        </details>
+        <p style="font-size:12px;color:var(--text-muted);margin:8px 0 2px 0;">Before marking Met: are these behaviors clearly atypical for developmental age and present across more than one setting?</p>
+        <div class="master-criterion">
+            <span>Criterion B2 status</span>
+            <div class="crit-toggle">
+                <button type="button" class="crit-btn" data-val="met" onclick="setVal('B2','met',this)">Met</button>
+                <button type="button" class="crit-btn" data-val="not_met" onclick="setVal('B2','not_met',this)">Not Met</button>
+                <button type="button" class="crit-btn" data-val="unsure" onclick="setVal('B2','unsure',this)">Unsure</button>
+            </div>
+            <input type="hidden" id="B2" class="auto-save" value="">
+        </div>
+        <div class="source-toggle-row">
+            <span class="src-label">Evidence source:</span>
+            <button type="button" class="src-btn" onclick="setSrc('B2','Observed',this)">Observed</button>
+            <button type="button" class="src-btn" onclick="setSrc('B2','Reported',this)">Reported</button>
+            <button type="button" class="src-btn active" onclick="setSrc('B2','Both',this)">Both</button>
+            <input type="hidden" id="src_B2" class="auto-save" value="Both">
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>B3 – Restricted Interests</h2>
+        <details>
+            <summary>View Clinical Exemplars</summary>
+            <p style="font-size:12px;color:var(--text-muted);margin:8px 0 10px 0;padding:7px 10px;background:#F8FAFC;border-radius:4px;line-height:1.5;">Multiple ticked items may reflect the same underlying deficit — consider the pattern as a whole, not the count.</p>
+            <div class="examples-list">
+                <div class="sub-header">Preoccupations &amp; interests abnormal in intensity</div>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b3_narrow" class="auto-save"> Narrow, intense interest focused on same few objects, topics, or activities</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b3_preoccupation" class="auto-save"> Preoccupation with specific topics (e.g. vehicles, timetables, historical events, colors)</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b3_numbers" class="auto-save"> Preoccupation with numbers, letters, sequences, or symbols (may present as hyperlexia)</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b3_intensity" class="auto-save"> Interest abnormal in intensity or focus; interferes with daily functioning</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b3_perseverative" class="auto-save"> Perseverative questioning or conversation restricted to narrow topics (for repetitive speech, see B1)</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b3_perfectionism" class="auto-save"> Overly perfectionistic; extreme distress if activity or object is not "just right"</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b3_savant" class="auto-save"> Savant-type ability in restricted area (music, numbers, drawing)</label>
+                <div class="sub-header">Interests abnormal in focus</div>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b3_nonfunctional" class="auto-save"> Excessive focus on nonfunctional or irrelevant parts of objects</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b3_unusualfears" class="auto-save"> Unusual circumscribed fears (e.g. afraid of people wearing earrings, specific colors, or sounds)</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b3_memory" class="auto-save"> Unusual rote memory for routes, dates, sequences, or facts</label>
+                <div class="sub-header">Attachment to unusual objects</div>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b3_attachment" class="auto-save"> Strong attachment to unusual inanimate objects (e.g. piece of string, rubber band)</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b3_carrying" class="auto-save"> Insists on carrying specific or unusual objects at all times</label>
+            </div>
+        </details>
+        <p style="font-size:12px;color:var(--text-muted);margin:8px 0 2px 0;">Before marking Met: are these behaviors clearly atypical for developmental age and present across more than one setting?</p>
+        <div class="master-criterion">
+            <span>Criterion B3 status</span>
+            <div class="crit-toggle">
+                <button type="button" class="crit-btn" data-val="met" onclick="setVal('B3','met',this)">Met</button>
+                <button type="button" class="crit-btn" data-val="not_met" onclick="setVal('B3','not_met',this)">Not Met</button>
+                <button type="button" class="crit-btn" data-val="unsure" onclick="setVal('B3','unsure',this)">Unsure</button>
+            </div>
+            <input type="hidden" id="B3" class="auto-save" value="">
+        </div>
+        <div class="source-toggle-row">
+            <span class="src-label">Evidence source:</span>
+            <button type="button" class="src-btn" onclick="setSrc('B3','Observed',this)">Observed</button>
+            <button type="button" class="src-btn" onclick="setSrc('B3','Reported',this)">Reported</button>
+            <button type="button" class="src-btn active" onclick="setSrc('B3','Both',this)">Both</button>
+            <input type="hidden" id="src_B3" class="auto-save" value="Both">
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>B4 – Sensory Behaviors</h2>
+        <details>
+            <summary>View Clinical Exemplars</summary>
+            <p style="font-size:12px;color:var(--text-muted);margin:8px 0 10px 0;padding:7px 10px;background:#F8FAFC;border-radius:4px;line-height:1.5;">Multiple ticked items may reflect the same underlying deficit — consider the pattern as a whole, not the count.</p>
+            <div class="examples-list">
+                <div class="sub-header">Hyper-reactivity to sensory input</div>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b4_sound" class="auto-save"> Adverse or distressed response to specific sounds or volumes</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b4_texture" class="auto-save"> Texture aversion; tactile defensiveness to specific materials or clothing</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b4_sensorycare" class="auto-save"> Marked aversion to routine sensory care (e.g. haircuts, nail cutting, tooth brushing)</label>
+                <div class="sub-header">Hypo-reactivity to sensory input</div>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b4_pain" class="auto-save"> Apparent indifference to pain or temperature extremes</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b4_selfinjury" class="auto-save"> Self-injurious sensory behavior (e.g. eye poking, head banging driven by sensory seeking)</label>
+                <div class="sub-header">Unusual visual exploration</div>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b4_visual" class="auto-save"> Visual fascination with lights, patterns, or movement</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b4_cornereye" class="auto-save"> Looks at objects or people from corner of eye</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b4_closeinspect" class="auto-save"> Close visual inspection of objects at unusual angles (holds things close, tilts head)</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b4_squinting" class="auto-save"> Unusual squinting or visual scrutiny of objects or people</label>
+                <div class="sub-header">Unusual interest in sensory aspects of environment</div>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b4_spinning" class="auto-save"> Fascination with spinning objects (e.g. wheels, fans, revolving objects)</label>
+                <label class="checkbox-label"><input type="checkbox" id="ex_b4_sniffing" class="auto-save"> Sniffing or licking objects or people</label>
+            </div>
+        </details>
+        <p style="font-size:12px;color:var(--text-muted);margin:8px 0 2px 0;">Before marking Met: are these behaviors clearly atypical for developmental age and present across more than one setting?</p>
+        <div class="master-criterion">
+            <span>Criterion B4 status</span>
+            <div class="crit-toggle">
+                <button type="button" class="crit-btn" data-val="met" onclick="setVal('B4','met',this)">Met</button>
+                <button type="button" class="crit-btn" data-val="not_met" onclick="setVal('B4','not_met',this)">Not Met</button>
+                <button type="button" class="crit-btn" data-val="unsure" onclick="setVal('B4','unsure',this)">Unsure</button>
+            </div>
+            <input type="hidden" id="B4" class="auto-save" value="">
+        </div>
+        <div class="source-toggle-row">
+            <span class="src-label">Evidence source:</span>
+            <button type="button" class="src-btn" onclick="setSrc('B4','Observed',this)">Observed</button>
+            <button type="button" class="src-btn" onclick="setSrc('B4','Reported',this)">Reported</button>
+            <button type="button" class="src-btn active" onclick="setSrc('B4','Both',this)">Both</button>
+            <input type="hidden" id="src_B4" class="auto-save" value="Both">
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Additional Criteria (C, D, E)</h2>
+        <div style="margin-bottom: 14px;">
+            <label style="font-size:14px; font-weight:600; color:var(--text-main); display:block; margin-bottom:5px;"><b>Criterion C:</b> Symptoms present in early developmental period</label>
+            <div class="crit-toggle" style="margin-top:5px;">
+                <button type="button" class="crit-btn" data-val="met" onclick="setVal('C','met',this)">Present</button>
+                <button type="button" class="crit-btn" data-val="not_met" onclick="setVal('C','not_met',this)">Not Present</button>
+                <button type="button" class="crit-btn" data-val="unsure" onclick="setVal('C','unsure',this)">Unsure</button>
+            </div>
+            <input type="hidden" id="C" class="auto-save" value="">
+            <p style="font-size:12px; color:var(--text-muted); margin:3px 0 0 0;">Mark Unsure when developmental history is vague, unavailable, or symptom onset cannot be reliably dated.</p>
+            <div class="onset-block">
+                <span class="onset-title">Symptom Onset Pattern</span>
+                <div style="display:flex;gap:7px;flex-wrap:wrap;">
+                    <button type="button" class="src-btn active" onclick="setSrc('onset','Early developmental',this)">Early developmental</button>
+                    <button type="button" class="src-btn" onclick="setSrc('onset','Regressive',this)">Regressive</button>
+                    <button type="button" class="src-btn" onclick="setSrc('onset','Plateau',this)">Plateau</button>
+                    <button type="button" class="src-btn" onclick="setSrc('onset','Unclear / not established',this)">Unclear</button>
+                </div>
+                <input type="hidden" id="src_onset" class="auto-save" value="Early developmental">
+                <p class="onset-note">Regressive onset → consider Rett syndrome, Landau-Kleffner, CSWS, or metabolic encephalopathies. Plateau → skills stalled without clear loss.</p>
+            </div>
+        </div>
+        <div style="margin-bottom:12px;">
+            <label style="font-size:14px; font-weight:600; color:var(--text-main); display:block; margin-bottom:5px;"><b>Criterion D:</b> Symptoms cause clinically significant functional impairment</label>
+            <div class="crit-toggle" style="margin-top:5px;">
+                <button type="button" class="crit-btn" data-val="met" onclick="setVal('D','met',this)">Present</button>
+                <button type="button" class="crit-btn" data-val="not_met" onclick="setVal('D','not_met',this)">Absent</button>
+                <button type="button" class="crit-btn" data-val="unsure" onclick="setVal('D','unsure',this)">Unsure</button>
+            </div>
+            <input type="hidden" id="D" class="auto-save" value="">
+            <p style="font-size:12px; color:var(--text-muted); margin:3px 0 0 0;">Mark Unsure when a child is coping academically but failing socially, or impairment is context-dependent.</p>
+        </div>
+        <div style="margin-top:4px;">
+            <label style="font-size:14px; font-weight:600; color:var(--text-main); display:block; margin-bottom:5px;"><b>Criterion E:</b> Not better explained by intellectual disability; social deficits exceed developmental expectations</label>
+            <div class="crit-toggle" style="margin-top:5px;">
+                <button type="button" class="crit-btn" data-val="met" onclick="setVal('E','met',this)">Satisfied</button>
+                <button type="button" class="crit-btn" data-val="not_met" onclick="setVal('E','not_met',this)">Not Satisfied</button>
+                <button type="button" class="crit-btn" data-val="unsure" onclick="setVal('E','unsure',this)">Unsure</button>
+            </div>
+            <input type="hidden" id="E" class="auto-save" value="">
+            <p style="font-size:11px; color:var(--text-muted); margin:5px 0 0 0;">Satisfied = social deficits exceed developmental level expectations &nbsp;·&nbsp; Not Satisfied = ID may account for deficits</p>
+            <p style="font-size:12px; color:var(--text-muted); margin:3px 0 0 0;">Mark Unsure when formal cognitive assessment has not yet been completed or ID has not been ruled out.</p>
+            <p style="font-size:12px; color:var(--primary-teal); margin:4px 0 0 0; font-weight:600;">Key question: Are social deficits disproportionately severe compared to non-social cognitive skills?</p>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>DSM-5-TR Specifiers</h2>
+        <label style="font-size:13px; font-weight:600; color:var(--text-muted);">Intellectual Impairment</label>
+        <select id="specIntellect" class="auto-save">
+            <option value="">Select...</option>
+            <option value="With accompanying intellectual impairment">With accompanying intellectual impairment</option>
+            <option value="Without accompanying intellectual impairment">Without accompanying intellectual impairment</option>
+        </select>
+        <label style="font-size:13px; font-weight:600; color:var(--text-muted);">Language Impairment</label>
+        <select id="specLanguage" class="auto-save">
+            <option value="">Select...</option>
+            <option value="With accompanying language impairment">With accompanying language impairment</option>
+            <option value="Without accompanying language impairment">Without accompanying language impairment</option>
+        </select>
+        <label style="font-size:13px; font-weight:600; color:var(--text-muted);">Medical / Genetic / Environmental</label>
+        <select id="specGenetic" class="auto-save">
+            <option value="">Select...</option>
+            <option value="Associated with a known medical or genetic condition or environmental factor">Associated with a known medical or genetic condition or environmental factor</option>
+            <option value="Not associated with a known medical/genetic condition">Not associated with a known medical/genetic condition</option>
+        </select>
+        <label style="font-size:13px; font-weight:600; color:var(--text-muted);">Other Neurodevelopmental / Mental / Behavioral</label>
+        <select id="specNeuro" class="auto-save">
+            <option value="">Select...</option>
+            <option value="Associated with another neurodevelopmental, mental, or behavioral disorder">Associated with another neurodevelopmental, mental, or behavioral disorder</option>
+            <option value="Not associated with another disorder">Not associated with another disorder</option>
+        </select>
+    </div>
+
+    <div class="section">
+        <h2>Severity Rating</h2>
+        <div style="margin-bottom: 15px;">
+            <label style="font-size:13px; font-weight:600; color:var(--text-muted);">Social Communication</label>
+            <div class="crit-toggle" style="margin-top:5px;margin-bottom:4px;">
+                <button type="button" class="crit-btn" data-val="level1" onclick="setVal('socialSeverity','Level 1 – Requiring support',this)">Level 1</button>
+                <button type="button" class="crit-btn" data-val="level2" onclick="setVal('socialSeverity','Level 2 – Requiring substantial support',this)">Level 2</button>
+                <button type="button" class="crit-btn" data-val="level3" onclick="setVal('socialSeverity','Level 3 – Requiring very substantial support',this)">Level 3</button>
+            </div>
+            <input type="hidden" id="socialSeverity" class="auto-save" value="">
+            <p style="font-size:11px;color:var(--text-muted);margin:0 0 6px 0;line-height:1.4;">L1: noticeable difficulties, reduced initiation &nbsp;·&nbsp; L2: marked deficits, limited initiation even with support &nbsp;·&nbsp; L3: severe deficits, minimal response</p>
+        </div>
+        <div>
+            <label style="font-size:13px; font-weight:600; color:var(--text-muted);">Restricted, Repetitive Behaviors</label>
+            <div class="crit-toggle" style="margin-top:5px;margin-bottom:4px;">
+                <button type="button" class="crit-btn" data-val="level1" onclick="setVal('rrbSeverity','Level 1 – Requiring support',this)">Level 1</button>
+                <button type="button" class="crit-btn" data-val="level2" onclick="setVal('rrbSeverity','Level 2 – Requiring substantial support',this)">Level 2</button>
+                <button type="button" class="crit-btn" data-val="level3" onclick="setVal('rrbSeverity','Level 3 – Requiring very substantial support',this)">Level 3</button>
+            </div>
+            <input type="hidden" id="rrbSeverity" class="auto-save" value="">
+            <p style="font-size:11px;color:var(--text-muted);margin:0;line-height:1.4;">L1: significant interference, resists redirection &nbsp;·&nbsp; L2: obvious to casual observer, distress with change &nbsp;·&nbsp; L3: extreme inflexibility, marked interference across all spheres</p>
+        </div>
+    </div>
+
+    <div class="section guidelines">
+        <h2>Interpretation When ASD Criteria Are Not Fully Met</h2>
+        <details>
+            <summary>View Differential Guidance</summary>
+            <div style="margin-top: 12px;">
+                <p style="margin-bottom: 8px;"><strong>A met + B not met</strong> — Consider Social Communication Disorder (SCD); actively look for subtle RRBs including sensory sensitivities, insistence on sameness, and narrow interests before ruling out ASD.</p>
+                <p style="margin-bottom: 8px;"><strong>A not fully met</strong> — Consider Developmental Language Disorder (social intent preserved), hearing impairment, or intellectual disability as primary explanation; formal audiological and cognitive assessment indicated.</p>
+                <p style="margin-bottom: 8px;"><strong>Borderline / mixed presentation</strong> — Review early developmental history (joint attention, pretend play onset); reassess across multiple settings and informants; schedule structured follow-up before concluding. Consider SCD if social communication deficits persist without RRBs.</p>
+                <p style="margin-bottom: 8px;"><strong>ADHD overlap</strong> — Inattention and impulsivity can mimic poor joint attention and reciprocity. Key distinction: in ASD, the quality and capacity for social reciprocity is reduced; in ADHD, social motivation is typically preserved but executive dysregulation impairs its expression. DSM-5-TR permits comorbid diagnosis when criteria for both are independently met.</p>
+                <p style="margin-bottom: 0;"><strong>Anxiety as confounder</strong> — In school-age children and adolescents, anxiety can both mimic and mask ASD. Rigid routines driven by anxiety may resemble ASD insistence on sameness; consider whether the pattern is ego-dystonic and situation-specific (anxiety-driven) versus ego-syntonic and pervasive across all settings (ASD).</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="redflag-section">
+        <h2>Neurological Red Flags <span style="font-size: 13px; font-weight: 400; color: #C53030;">(Requires specialist referral)</span></h2>
+        <details>
+            <summary>View Red Flags</summary>
+            <div style="margin-top: 12px; font-size: 13px;">
+                <p style="margin-bottom: 10px; color: #C53030; font-weight: 600;">If any of the following are present, ASD may be secondary to an underlying neurological or genetic condition. Refer for further workup.</p>
+                <div class="examples-list">
+                    <label class="checkbox-label"><input type="checkbox" id="rfMicro" class="auto-save"> Microcephaly (head circumference &lt;3rd centile)</label>
+                    <label class="checkbox-label"><input type="checkbox" id="rfMacules" class="auto-save"> Hypopigmented macules (&gt;3 — consider TSC)</label>
+                    <label class="checkbox-label"><input type="checkbox" id="rfCalf" class="auto-save"> Calf hypertrophy</label>
+                    <label class="checkbox-label"><input type="checkbox" id="rfDysmorphic" class="auto-save"> Dysmorphic features / coarse facies (suggest syndromic etiology)</label>
+                    <label class="checkbox-label"><input type="checkbox" id="rfHand" class="auto-save"> Loss of purposeful hand function</label>
+                    <label class="checkbox-label"><input type="checkbox" id="rfRegress" class="auto-save"> Developmental regression (loss of previously acquired skills)</label>
+                    <label class="checkbox-label"><input type="checkbox" id="rfLangSeiz" class="auto-save"> Language regression with seizures or subclinical EEG abnormalities (consider LKS / CSWS)</label>
+                    <label class="checkbox-label"><input type="checkbox" id="rfPlateau" class="auto-save"> Unexplained developmental plateau with fluctuating cognition or behavior — consider EEG</label>
+                    <label class="checkbox-label"><input type="checkbox" id="rfMacro" class="auto-save"> Macrocephaly (OFC &gt;+3 SD) — consider PTEN hamartoma syndrome</label>
+                </div>
+                <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid #FED7D7;">
+                    <p style="font-size: 13px; font-weight: 600; color: #C53030; margin-bottom: 10px;">Family &amp; Genetic History</p>
+                    <div class="examples-list">
+                        <label class="checkbox-label"><input type="checkbox" id="rfConsang" class="auto-save"> Parental consanguinity</label>
+                        <label class="checkbox-label"><input type="checkbox" id="rfFamHx" class="auto-save"> Family history of neurodevelopmental disorder</label>
+                        <label class="checkbox-label"><input type="checkbox" id="rfSibling" class="auto-save"> Sibling affected</label>
+                    </div>
+                </div>
+            </div>
+        </details>
+    </div>
+
+    <div class="section">
+        <h2>CARS2 Score <span style="font-size:13px;font-weight:400;color:var(--text-muted);">If administered separately — Optional</span></h2>
+        <p style="font-size:12px;color:var(--text-muted);margin:0 0 12px 0;line-height:1.5;">Enter results from a separately administered CARS2 using the official WPS materials. This section records pre-scored results only.</p>
+        <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-end;">
+            <div>
+                <label style="font-size:12px;font-weight:600;color:var(--text-muted);display:block;margin-bottom:4px;">Version Used</label>
+                <div class="crit-toggle">
+                    <button type="button" class="crit-btn" data-val="" onclick="setVal('cars2Version','',this)">Not administered</button>
+                    <button type="button" class="crit-btn" data-val="st" onclick="setVal('cars2Version','CARS2-ST',this)">CARS2-ST</button>
+                    <button type="button" class="crit-btn" data-val="hf" onclick="setVal('cars2Version','CARS2-HF',this)">CARS2-HF</button>
+                </div>
+                <input type="hidden" id="cars2Version" class="auto-save" value="">
+            </div>
+            <div>
+                <label style="font-size:12px;font-weight:600;color:var(--text-muted);display:block;margin-bottom:4px;">Total Score</label>
+                <input type="text" id="cars2Total" class="auto-save" placeholder="e.g. 32.5" style="width:90px;padding:7px 10px;border:1px solid var(--border-color);border-radius:6px;font-size:14px;">
+            </div>
+            <div>
+                <label style="font-size:12px;font-weight:600;color:var(--text-muted);display:block;margin-bottom:4px;">Severity Category</label>
+                <select id="cars2Severity" class="auto-save" style="padding:7px 10px;border:1px solid var(--border-color);border-radius:6px;font-size:14px;background:#fff;">
+                    <option value="">— Select —</option>
+                    <option value="Minimal-to-No Symptoms">Minimal-to-No Symptoms</option>
+                    <option value="Mild-to-Moderate Symptoms">Mild-to-Moderate Symptoms</option>
+                    <option value="Severe Symptoms">Severe Symptoms</option>
+                </select>
+            </div>
+        </div>
+        <p style="font-size:11px;color:#A0AEC0;margin:10px 0 0 0;">Schopler E, Van Bourgondien ME, Wellman GJ, Love SR (2010). <em>CARS2.</em> Western Psychological Services. Score and administer using official WPS materials.</p>
+    </div>
+
+
+    <div class="section">
+        <h2>Comorbidity &amp; Functional Profile <span style="font-size: 13px; font-weight: 400; color: var(--text-muted);">(Non-diagnostic)</span></h2>
+        <div class="comorbidity-grid">
+            <div class="comorbidity-item"><label>Sleep</label>
+                <select id="cmSleep" class="auto-save"><option value="">Select...</option><option value="No concerns">No concerns</option><option value="Onset delay">Onset delay</option><option value="Night waking">Night waking</option><option value="Irregular pattern">Irregular pattern</option></select></div>
+            <div class="comorbidity-item"><label>GI</label>
+                <select id="cmGI" class="auto-save"><option value="">Select...</option><option value="No concerns">No concerns</option><option value="Constipation">Constipation</option><option value="Stool withholding">Stool withholding</option><option value="Encopresis">Encopresis</option></select></div>
+            <div class="comorbidity-item"><label>Activities of Daily Living</label>
+                <select id="cmADL" class="auto-save"><option value="">Select...</option><option value="Independent">Independent</option><option value="Needs supervision">Needs supervision</option><option value="Dependent">Dependent</option></select></div>
+            <div class="comorbidity-item"><label>Toilet Training</label>
+                <select id="cmToilet" class="auto-save"><option value="">Select...</option><option value="Trained">Trained</option><option value="Partial">Partial</option><option value="Not trained">Not trained</option></select></div>
+            <div class="comorbidity-item"><label>Schooling</label>
+                <select id="cmSchool" class="auto-save"><option value="">Select...</option><option value="Mainstream – coping">Mainstream – coping</option><option value="Mainstream – not coping">Mainstream – not coping</option><option value="Special school">Special school</option><option value="Not attending">Not attending</option></select></div>
+            <div class="comorbidity-item"><label>Academics</label>
+                <select id="cmAcademics" class="auto-save"><option value="">Select...</option><option value="Reads and writes at level">Reads and writes at level</option><option value="Simple words only">Simple words only</option><option value="Identifies letters and numbers">Identifies letters and numbers</option><option value="Below expected level">Below expected level</option></select></div>
+            <div class="comorbidity-item"><label>Therapies</label>
+                <select id="cmTherapies" class="auto-save"><option value="">Select...</option><option value="Speech – regular">Speech – regular</option><option value="Speech – intermittent">Speech – intermittent</option><option value="OT – regular">OT – regular</option><option value="OT – intermittent">OT – intermittent</option><option value="Behavior therapy – regular">Behavior therapy – regular</option><option value="Behavior therapy – intermittent">Behavior therapy – intermittent</option><option value="Multiple therapies – regular">Multiple therapies – regular</option><option value="None">None</option></select></div>
+            <div class="comorbidity-item"><label>Inattention</label>
+                <select id="cmInattention" class="auto-save"><option value="">Select...</option><option value="None">None</option><option value="Mild">Mild</option><option value="Moderate">Moderate</option><option value="Severe">Severe</option></select></div>
+            <div class="comorbidity-item"><label>Hyperactivity</label>
+                <select id="cmHyperactivity" class="auto-save"><option value="">Select...</option><option value="None">None</option><option value="Mild">Mild</option><option value="Moderate">Moderate</option><option value="Severe">Severe</option></select></div>
+            <div class="comorbidity-item"><label>Behavior (Aggression / Irritability / Self-injury)</label>
+                <select id="cmBehavior" class="auto-save"><option value="">Select...</option><option value="None">None</option><option value="Occasional">Occasional</option><option value="Frequent">Frequent</option><option value="Severe">Severe</option></select></div>
+            <div class="comorbidity-item"><label>Seizures</label>
+                <select id="cmSeizures" class="auto-save"><option value="">Select...</option><option value="None">None</option><option value="Suspected">Suspected</option><option value="Controlled">Controlled</option><option value="Uncontrolled">Uncontrolled</option></select></div>
+            <div class="comorbidity-item"><label>Growth</label>
+                <select id="cmGrowth" class="auto-save"><option value="">Select...</option><option value="Normal">Normal</option><option value="Underweight">Underweight</option><option value="Overweight">Overweight</option><option value="Microcephaly">Microcephaly</option><option value="Macrocephaly">Macrocephaly</option></select></div>
+            <div class="comorbidity-item"><label>Motor Development</label>
+                <select id="cmMotor" class="auto-save"><option value="">Select...</option><option value="Normal">Normal</option><option value="Gross motor delay">Gross motor delay</option><option value="Fine motor delay">Fine motor delay</option><option value="Global motor delay">Global motor delay</option></select></div>
+            <div class="comorbidity-item"><label>Feeding / Selective Eating</label>
+                <select id="cmFeeding" class="auto-save"><option value="">Select...</option><option value="No concerns">No concerns</option><option value="Selective – mild">Selective – mild</option><option value="Selective – moderate (limits diet)">Selective – moderate (limits diet)</option><option value="Selective – severe (ARFID features)">Selective – severe (ARFID features)</option></select></div>
+            <div class="comorbidity-item"><label>Anxiety</label>
+                <select id="cmAnxiety" class="auto-save"><option value="">Select...</option><option value="None">None</option><option value="Mild">Mild</option><option value="Moderate">Moderate</option><option value="Severe">Severe</option></select></div>
+            <div class="comorbidity-item"><label>Mood / Depression</label>
+                <select id="cmMood" class="auto-save"><option value="">Select...</option><option value="None">None</option><option value="Mild – low mood">Mild – low mood</option><option value="Moderate">Moderate</option><option value="Severe">Severe</option></select></div>
+            <div class="comorbidity-item"><label>Screen Exposure (hrs/day — history only)</label>
+                <select id="cmScreen" class="auto-save"><option value="">Select...</option><option value="&lt;1 hr/day">&lt;1 hr/day</option><option value="1–2 hrs/day">1–2 hrs/day</option><option value="3–4 hrs/day">3–4 hrs/day</option><option value="&gt;4 hrs/day">&gt;4 hrs/day</option></select></div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Clinical Observations <span style="font-size:13px;font-weight:400;color:var(--text-muted);">(Free-text — included in report)</span></h2>
+        <p style="font-size:12px;color:var(--text-muted);margin:0 0 10px 0;">Document key observations, language samples, parent concerns, session context, or clinical reasoning that contextualises the evaluation above.</p>
+        <textarea id="clinicalNotes" class="auto-save" rows="5" placeholder="e.g. Child was assessed in clinic with mother present. Spontaneous language limited to single words and echolalic phrases. Eye contact fleeting and primarily instrumental…"
+            style="width:100%;padding:12px;border:1px solid var(--border-color);border-radius:6px;font-size:14px;font-family:inherit;line-height:1.6;resize:vertical;box-sizing:border-box;"></textarea>
+    </div>
+
+    <label class="mandatory-check">
+        <input type="checkbox" id="contextConfirm" class="auto-save" style="margin-top: 5px;">
+        <span style="font-size: 15px; line-height: 1.4; color: #C53030;">
+            <b>Clinical Confirmation Required:</b> I confirm that the marked behaviors are clearly atypical for the patient's developmental age and are present across multiple contexts.
+        </span>
+    </label>
+
+    <div class="btn-group">
+        <button class="btn-primary" onclick="evaluateASD()">Evaluate &amp; Generate Report</button>
+        <button class="btn-secondary" onclick="clearFormAndStorage()">Clear Patient Data</button>
+    </div>
+</div>
+
+<div class="result-container" id="resultBox">
+    <div style="display:flex; justify-content:space-between; border-bottom:2px solid #2D3748; padding-bottom:15px; margin-bottom:20px;">
+        <div>
+            <h2 style="margin-bottom:5px; color:#00796B;">ASD Diagnostic Evaluation</h2>
+            <p style="margin:0 0 4px 0; font-size:11px; color:#A0AEC0;">DSM-5-TR ASD Clinical Evaluation Framework v1.0</p>
+            <p style="margin:4px 0; font-size:14px;"><strong>Date:</strong> <span id="outDate"></span></p>
+            <p style="margin:4px 0; font-size:14px;"><strong>Examiner:</strong> <span id="outExaminer"></span></p>
+        </div>
+        <div style="text-align:right;">
+            <p style="margin:4px 0; font-size:14px;"><strong>Patient Name:</strong> <span id="outName"></span></p>
+            <p style="margin:4px 0; font-size:14px;"><strong>DOB/Age:</strong> <span id="outDOB"></span></p>
+            <p style="margin:4px 0; font-size:14px;"><strong>MRN:</strong> <span id="outMRN"></span></p>
+        </div>
+    </div>
+
+    <div id="resultContent" style="font-size:16px; line-height:1.6; color:#2D3748;"></div>
+
+    <!-- Attribution — renders in PDF and print -->
+    <div style="margin-top:30px; padding-top:12px; border-top:1px solid #E2E8F0; text-align:center; font-size:11px; color:#A0AEC0; line-height:1.7;">
+        <strong style="color:#718096;">DSM-5-TR ASD Clinical Evaluation Framework v1.0</strong><br>
+        Designed by <strong style="color:#718096;">Dr Mohammad Anas</strong>, Pediatric Neurologist (MD, DrNB) · <span style="color:#00796B;">anasneurology&#64;gmail.com</span> · ORCID 0009-0004-9126-8981<br>
+        Based on DSM-5-TR criteria; clinical structuring informed by Carpenter (2013)<br>
+        <span style="font-size:10px;">Licensed under CC BY-NC 4.0 — Free for clinical &amp; educational use with attribution</span>
+    </div>
+
+    <div id="pdfBtnRow" class="no-print" style="display:flex; gap:12px; margin-top:25px; flex-wrap:wrap;">
+        <button class="btn-secondary" onclick="window.print()">🖨️ Print / Save to EMR</button>
+        <button class="btn-pdf" id="pdfBtn" onclick="savePDF()">⬇ Save as PDF</button>
+    </div>
+</div>
+
+<script>
+// --- Autosave ---
+const STORAGE_PREFIX = 'asd_eval_';
+function _store() { return window.sessionStorage; }
+function _key(id) { return STORAGE_PREFIX + id; }
+
+document.addEventListener('DOMContentLoaded', () => {
+    const inputs = document.querySelectorAll('.auto-save');
+    inputs.forEach((input) => {
+        if (!input.id) {
+            const labelText = (input.closest('label')?.textContent || input.name || '').trim().replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_]/g, '').slice(0, 40);
+            const base = [input.tagName.toLowerCase(), input.type || '', input.name || '', labelText].filter(Boolean).join('_');
+            let candidate = 'as_' + base, suffix = 2;
+            while (document.querySelectorAll('[id="' + candidate + '"]').length > 1) { candidate = 'as_' + base + '_' + suffix++; }
+            input.id = candidate;
+        }
+        const saved = _store().getItem(_key(input.id));
+        if (saved !== null) {
+            if (input.type === 'checkbox') input.checked = (saved === 'true');
+            else input.value = saved;
+        }
+        let _saveTimer;
+        const saveHandler = () => {
+            clearTimeout(_saveTimer);
+            _saveTimer = setTimeout(() => {
+                try {
+                    if (input.type === 'checkbox') _store().setItem(_key(input.id), input.checked);
+                    else _store().setItem(_key(input.id), input.value);
+                } catch (e) {
+                    console.warn('AutoSave failed for ' + input.id + ':', e);
+                }
+            }, 300);
+        };
+        input.addEventListener('change', saveHandler);
+        if (input.tagName.toLowerCase() === 'textarea') input.addEventListener('input', saveHandler);
+    });
+});
+
+function clearFormAndStorage() {
+    if (confirm("Are you sure you want to clear all data for this patient?")) {
+        // Only clear keys belonging to this tool, not the entire storage
+        const keys = [];
+        for (let i = 0; i < _store().length; i++) {
+            const k = _store().key(i);
+            if (k && k.startsWith(STORAGE_PREFIX)) keys.push(k);
+        }
+        keys.forEach(k => _store().removeItem(k));
+        location.reload();
+    }
+}
+
+// --- PDF Save ---
+// Pre-resolves CSS variables and configures html2pdf for A4 clinical output.
+// Only resultBox is targeted — the form is excluded entirely.
+function savePDF() {
+    const element = document.getElementById('resultBox');
+    const patientName = (document.getElementById('ptName').value.trim() || 'Patient').replace(/\s+/g, '_');
+    const dateStr = new Date().toLocaleDateString('en-GB').replace(/\//g, '-');
+    const filename = `ASD_Eval_Anas-Framework_${patientName}_${dateStr}.pdf`;
+
+    const btn = document.getElementById('pdfBtn');
+    btn.innerText = 'Generating...';
+    btn.disabled = true;
+
+    const btnRow = document.getElementById('pdfBtnRow');
+    btnRow.style.display = 'none';
+
+    // Programmatic attribution — injected at render time, not stored in editable DOM
+    const attrDiv = document.createElement('div');
+    attrDiv.id = '_pdfAttr';
+    attrDiv.style.cssText = 'margin-top:24px;padding-top:10px;border-top:1px solid #E2E8F0;text-align:center;font-size:10px;color:#A0AEC0;line-height:1.6;';
+    attrDiv.innerHTML = '<strong style="color:#718096;">DSM-5-TR ASD Clinical Evaluation Framework v1.0</strong><br>'
+        + 'Dr Mohammad Anas, Pediatric Neurologist (MD, DrNB) · anasneurology@gmail.com · ORCID 0009-0004-9126-8981<br>'
+        + 'Based on DSM-5-TR criteria; clinical structuring informed by Carpenter (2013)<br>'
+        + '<span style="font-size:9px;">CC BY-NC 4.0 — Free for clinical &amp; educational use with attribution</span>';
+    element.appendChild(attrDiv);
+
+    const tempStyles = { background: '#FFFFFF', color: '#2D3748', borderColor: '#E2E8F0' };
+    Object.assign(element.style, tempStyles);
+
+    html2pdf()
+        .from(element)
+        .set({
+            margin:      [12, 12, 12, 12],
+            filename:    filename,
+            image:       { type: 'jpeg', quality: 0.97 },
+            html2canvas: { scale: 2, useCORS: true, backgroundColor: '#FFFFFF', letterRendering: true, scrollY: 0 },
+            jsPDF:       { unit: 'mm', format: 'a4', orientation: 'portrait' },
+            pagebreak:   { mode: ['avoid-all', 'css', 'legacy'] }
+        })
+        .save()
+        .then(() => {
+            Object.keys(tempStyles).forEach(k => { element.style[k] = ''; });
+            var a = document.getElementById('_pdfAttr'); if (a) a.remove();
+            btnRow.style.display = 'flex';
+            btn.innerText = '⬇ Save as PDF';
+            btn.disabled = false;
+        })
+        .catch(() => {
+            Object.keys(tempStyles).forEach(k => { element.style[k] = ''; });
+            var a = document.getElementById('_pdfAttr'); if (a) a.remove();
+            btnRow.style.display = 'flex';
+            btn.innerText = '⬇ Save as PDF';
+            btn.disabled = false;
+            alert('PDF generation failed. Please use the Print button instead.');
+        });
+}
+
+
+
+// --- Evaluation ---
+function evaluateASD() {
+    try {
+    var confirmEl = document.getElementById("contextConfirm");
+    if (!confirmEl || !confirmEl.checked) {
+        // Scroll to and highlight the confirmation box
+        var box = confirmEl ? confirmEl.closest("label") || confirmEl.parentElement : null;
+        if (box) {
+            box.scrollIntoView({ behavior: "smooth", block: "center" });
+            box.style.outline = "3px solid #C53030";
+            setTimeout(function() { box.style.outline = ""; }, 2500);
+        }
+        alert("Please tick the red Clinical Confirmation box near the bottom of the form before generating the report.");
+        return;
+    }
+
+    document.getElementById("outDate").innerText     = new Date().toLocaleDateString();
+    document.getElementById("outName").innerText     = document.getElementById("ptName").value     || "Not Specified";
+    document.getElementById("outDOB").innerText      = document.getElementById("ptDOB").value      || "Not Specified";
+    document.getElementById("outMRN").innerText      = document.getElementById("ptMRN").value      || "Not Specified";
+    document.getElementById("outExaminer").innerText = document.getElementById("ptExaminer").value || "Not Specified";
+
+    const domainIds = ["A1","A2","A3","B1","B2","B3","B4"];
+    const v = {};
+    domainIds.forEach(id => { v[id] = document.getElementById(id).value; });
+
+    // ── Improved validation: highlight each missing field individually ──
+    const allSelectIds = [...domainIds, "C", "D", "E"];
+    const missingIds = allSelectIds.filter(id => !document.getElementById(id).value);
+    if (missingIds.length > 0) {
+        // Highlight each missing field's parent container
+        allSelectIds.forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const container = el.closest('.master-criterion') || el.closest('.crit-toggle')?.parentElement || el.parentElement;
+            if (container) container.style.outline = missingIds.includes(id) ? "2px solid #C53030" : "";
+        });
+        // Scroll to first missing field's visible container
+        const firstEl = document.getElementById(missingIds[0]);
+        const firstContainer = firstEl ? (firstEl.closest('.master-criterion') || firstEl.closest('.section') || firstEl.parentElement) : null;
+        if (firstContainer) firstContainer.scrollIntoView({ behavior: "smooth", block: "center" });
+        const names = missingIds.map(id => ({
+            "A1":"A1 (Reciprocity)","A2":"A2 (Nonverbal)","A3":"A3 (Relationships)",
+            "B1":"B1 (Repetitive Speech/Motor)","B2":"B2 (Routines)","B3":"B3 (Interests)",
+            "B4":"B4 (Sensory)","C":"Criterion C (Onset)","D":"Criterion D (Functional Impairment)","E":"Criterion E (Differential)"
+        }[id] || id));
+        alert("Please complete the following before generating the report:\n\n• " + names.join("\n• "));
+        return;
+    }
+    // Clear any previous highlights
+    allSelectIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const container = el.closest('.master-criterion') || el.closest('.crit-toggle')?.parentElement || el.parentElement;
+        if (container) container.style.outline = "";
+    });
+
+    const Acount = ["A1","A2","A3"].filter(id => v[id]==="met").length;
+    const Bcount = ["B1","B2","B3","B4"].filter(id => v[id]==="met").length;
+
+    const Cval = document.getElementById("C").value;
+    const C    = Cval === "met";
+    const Cunk = Cval === "unsure";
+
+    const Dval = document.getElementById("D").value;
+    const D    = Dval === "met";
+    const Dunk = Dval === "unsure";
+
+    // Criterion E — now three-state
+    const Eval = document.getElementById("E").value;
+    const E    = Eval === "met";
+    const Eunk = Eval === "unsure";
+
+    // unsureCount includes C, D, and E if marked Unsure
+    const unsureCount = domainIds.filter(id => v[id]==="unsure").length + (Cunk ? 1 : 0) + (Dunk ? 1 : 0) + (Eunk ? 1 : 0);
+    const aUnsure = ["A1","A2","A3"].filter(id => v[id]==="unsure").length;
+    const bUnsure = ["B1","B2","B3","B4"].filter(id => v[id]==="unsure").length;
+    const coreUnsure = aUnsure + bUnsure;                // uncertainty in A/B domains
+    const ancillaryUnsure = (Cunk?1:0) + (Dunk?1:0) + (Eunk?1:0); // uncertainty in C/D/E
+    const coreMet = Acount===3 && Bcount>=2;              // all symptom criteria met
+
+    let diagnosis, dColor, isMet = false, isIndet = false, isSubthreshD = false;
+    if (Acount===3 && Bcount>=2 && C && D && E) {
+        diagnosis = "DSM-5-TR ASD CRITERIA MET"; dColor = "#2F855A"; isMet = true;
+    } else if (coreMet && C && E && !D && !Dunk) {
+        // Full symptom criteria met, but functional impairment not established
+        diagnosis = "SYMPTOM CRITERIA MET — Functional Impairment Not Established (Criterion D)"; dColor = "#C05621"; isSubthreshD = true;
+    } else if (unsureCount >= 1) {
+        diagnosis = "DIAGNOSIS INDETERMINATE — Further Assessment Required"; dColor = "#C05621"; isIndet = true;
+    } else {
+        diagnosis = "DSM-5-TR ASD Criteria NOT Met"; dColor = "#C53030";
+    }
+
+    const lbl = val => val==="met" ? "Met" : val==="unsure" ? "<span style='color:#C05621;font-weight:600;'>Unsure</span>" : val==="not_met" ? "Not Met" : "Not Selected";
+
+    const s1=document.getElementById("specIntellect")?.value ?? "", s2=document.getElementById("specLanguage")?.value ?? "",
+          s3=document.getElementById("specGenetic")?.value ?? "",    s4=document.getElementById("specNeuro")?.value ?? "";
+    let specHTML = "";
+    if (s1||s2||s3||s4) {
+        specHTML = `<div class="pdf-block"><p style="margin-bottom:4px;"><b>Specifiers:</b></p><ul style="margin-top:0;">
+            ${s1?`<li>${s1}</li>`:""}${s2?`<li>${s2}</li>`:""}${s3?`<li>${s3}</li>`:""}${s4?`<li>${s4}</li>`:""}
+        </ul></div>`;
+    }
+
+    // Red flag check — any flag present adds mandatory syndromic warning to Met output
+    const redFlagIds = ["rfRegress","rfLangSeiz","rfPlateau","rfHand","rfDysmorphic","rfMicro","rfMacro","rfMacules","rfCalf","rfConsang","rfFamHx","rfSibling"];
+    const anyRedFlag = redFlagIds.some(id => { const el = document.getElementById(id); return el && el.checked; });
+    const redFlagWarning = anyRedFlag
+        ? '<div class="pdf-block" style="background:#FFFAF0;border-left:4px solid #C05621;padding:12px;margin-top:12px;">'
+          + '<p style="margin:0;color:#C05621;font-weight:600;">Neurological Red Flag Present — Syndromic Workup Required</p>'
+          + '<p style="margin:4px 0 0 0;font-size:14px;color:#C05621;">A neurological or genetic red flag has been identified. Syndromic etiology must be excluded before confirming ASD diagnosis. Refer for appropriate genetic, metabolic, or neurological investigation.</p>'
+          + '</div>'
+        : "";
+
+    let outcomeHTML;
+    if (isMet) {
+        const ss = document.getElementById("socialSeverity")?.value || "Not Assigned";
+        const rs = document.getElementById("rrbSeverity")?.value || "Not Assigned";
+        outcomeHTML = `<div class="pdf-block"><h4 style="margin-bottom:5px;color:#2D3748;">Severity Levels:</h4>
+            <p style="margin-top:0;margin-bottom:5px;">• Social Communication: ${ss}</p>
+            <p style="margin-top:0;">• Restricted, Repetitive Behaviors: ${rs}</p></div>`
+            + redFlagWarning;
+    } else if (isSubthreshD) {
+        outcomeHTML = `<div class="pdf-block" style="background:#FFFAF0;border-left:4px solid #C05621;padding:12px;margin-top:20px;">
+            <p style="margin:0;color:#C05621;font-weight:600;">Clinical Note: Full ASD symptom criteria (A + B) are met, but clinically significant functional impairment (Criterion D) has not been established.</p>
+            <p style="margin:4px 0 0 0;color:#C05621;font-size:14px;">This profile may represent a high-functioning presentation where impairment is context-dependent, masked by compensatory strategies, or not yet apparent. Reassess functional impact across social, academic, and adaptive domains; consider whether impairment emerges under reduced support or increased demand. Formal adaptive-behavior assessment (e.g., Vineland-3) may clarify.</p></div>`
+            + redFlagWarning;
+    } else if (isIndet) {
+        let indetDetail = "";
+        if (coreMet && ancillaryUnsure > 0 && coreUnsure === 0) {
+            indetDetail = `All core symptom criteria (A + B) are met, but ${ancillaryUnsure === 1 ? "an ancillary criterion is" : ancillaryUnsure + " ancillary criteria are"} uncertain (${[Cunk?"C":"",Dunk?"D":"",Eunk?"E":""].filter(Boolean).join(", ")}). Focus further evaluation on the uncertain ancillary criterion/criteria rather than repeating symptom assessment.`;
+        } else if (coreUnsure > 0) {
+            indetDetail = `Uncertainty exists in ${coreUnsure} core symptom criterion/criteria${ancillaryUnsure > 0 ? ` and ${ancillaryUnsure} ancillary criterion/criteria` : ""}. Reassess across multiple settings, gather collateral history, and consider formal neuropsychological evaluation before concluding.`;
+        } else {
+            indetDetail = `Insufficient or ambiguous evidence on ${unsureCount} criterion/criteria. Reassess across multiple settings, gather collateral history, and consider formal neuropsychological evaluation before concluding.`;
+        }
+        outcomeHTML = `<div class="pdf-block" style="background:#FFFAF0;border-left:4px solid #C05621;padding:12px;margin-top:20px;">
+            <p style="margin:0;color:#C05621;font-weight:600;">Clinical Note: Diagnosis is indeterminate — further assessment required.</p>
+            <p style="margin:4px 0 0 0;color:#C05621;font-size:14px;">${indetDetail}</p></div>`
+            + redFlagWarning;
+    } else {
+        // Smarter not-met detail
+        let notMetDetail = "Consider SCD, DLD, or other developmental conditions based on profile.";
+        if (Acount < 3 && Bcount >= 2) {
+            notMetDetail = "Domain A (Social Communication) is not fully met while Domain B is satisfied. Consider Social Communication Disorder (SCD) if social communication deficits are present without meeting all three A sub-criteria. Also consider DLD or hearing impairment.";
+        } else if (Acount === 3 && Bcount < 2) {
+            notMetDetail = "Domain A is fully met but Domain B (Restricted/Repetitive Behaviors) falls short of the 2-criterion minimum. Actively look for subtle RRBs including sensory sensitivities, insistence on sameness, and narrow interests before ruling out ASD. Consider Social Communication Disorder (SCD) if B criteria remain unmet.";
+        } else if (Acount < 3 && Bcount < 2) {
+            notMetDetail = "Neither Domain A nor Domain B thresholds are met. Consider DLD, intellectual disability, anxiety, ADHD, or other developmental explanations. If clinical suspicion persists, reassess with standardized instruments.";
+        }
+        outcomeHTML = `<div class="pdf-block" style="background:#FFF5F5;border-left:4px solid #C53030;padding:12px;margin-top:20px;">
+            <p style="margin:0;color:#C53030;font-weight:600;">Clinical Note: Criteria for Autism Spectrum Disorder are not fulfilled.</p>
+            <p style="margin:4px 0 0 0;color:#C53030;font-size:14px;">${notMetDetail}</p></div>`
+            + redFlagWarning;
+    }
+
+
+    // ── CARS2 pre-scored result (optional) ──
+    var cars2HTML = "";
+    var cars2Ver = (document.getElementById("cars2Version")?.value || "").trim();
+    var cars2Score = (document.getElementById("cars2Total")?.value || "").trim();
+    var cars2Sev = (document.getElementById("cars2Severity")?.value || "").trim();
+    if (cars2Ver && (cars2Score || cars2Sev)) {
+        cars2HTML = "<div class='pdf-block' style='margin-top:20px;padding:14px;background:#F8FAFC;border-left:4px solid #00796B;border-radius:0 6px 6px 0;'>"
+            + "<h4 style='margin:0 0 8px 0;color:#00796B;'>" + cars2Ver + " — Externally Administered</h4>"
+            + (cars2Score ? "<p style='margin:0 0 4px 0;font-size:14px;color:#2D3748;'><strong>Total Score:</strong> " + cars2Score + "</p>" : "")
+            + (cars2Sev ? "<p style='margin:0 0 4px 0;font-size:14px;color:#2D3748;'><strong>Severity Category:</strong> " + cars2Sev + "</p>" : "")
+            + "<p style='margin:6px 0 0 0;font-size:11px;color:#A0AEC0;'>Scored using official WPS materials. Not a standalone diagnostic instrument.</p>"
+            + "</div>";
+    }
+
+
+    const rfDefs = [
+        {id:"rfMicro",     label:"Microcephaly (<3rd centile)"},
+        {id:"rfMacules",   label:"Hypopigmented macules >3 (consider TSC)"},
+        {id:"rfCalf",      label:"Calf hypertrophy"},
+        {id:"rfDysmorphic",label:"Dysmorphic features / coarse facies (suggest syndromic etiology)"},
+        {id:"rfHand",      label:"Loss of purposeful hand function"},
+        {id:"rfRegress",   label:"Developmental regression"},
+        {id:"rfLangSeiz",  label:"Language regression with seizures / subclinical EEG abnormalities (LKS / CSWS)"},
+        {id:"rfPlateau",   label:"Unexplained developmental plateau with fluctuating cognition — EEG indicated"},
+        {id:"rfMacro",     label:"Macrocephaly (OFC >+3 SD) — consider PTEN hamartoma syndrome"},
+        {id:"rfConsang",   label:"Parental consanguinity"},
+        {id:"rfFamHx",     label:"Family history of neurodevelopmental disorder"},
+        {id:"rfSibling",   label:"Sibling affected"}
+    ];
+    const flags = rfDefs.filter(f => document.getElementById(f.id)?.checked);
+    const rfHTML = flags.length ? `<div class="pdf-block" style="background:#FFF5F5;border-left:4px solid #C53030;padding:12px;margin-top:20px;">
+        <p style="margin:0 0 6px 0;color:#C53030;font-weight:600;">Neurological Red Flags Present — Further Workup Required:</p>
+        <ul style="margin:0;padding-left:20px;color:#C53030;font-size:14px;">${flags.map(f=>`<li>${f.label}</li>`).join("")}</ul>
+    </div>` : "";
+
+    const cmFields = [
+        {id:"cmSleep",label:"Sleep"},{id:"cmGI",label:"GI"},{id:"cmADL",label:"ADL"},
+        {id:"cmToilet",label:"Toilet Training"},{id:"cmSchool",label:"Schooling"},{id:"cmAcademics",label:"Academics"},
+        {id:"cmTherapies",label:"Therapies"},{id:"cmInattention",label:"Inattention"},{id:"cmHyperactivity",label:"Hyperactivity"},
+        {id:"cmBehavior",label:"Behavior"},{id:"cmSeizures",label:"Seizures"},{id:"cmGrowth",label:"Growth"},
+        {id:"cmMotor",label:"Motor"},{id:"cmFeeding",label:"Feeding / Selective Eating"},
+        {id:"cmAnxiety",label:"Anxiety"},{id:"cmMood",label:"Mood / Depression"},
+        {id:"cmScreen",label:"Screen Exposure (hrs/day)"}
+    ];
+    const cmRows = cmFields.filter(f => document.getElementById(f.id)?.value)
+        .map(f => `<tr style="page-break-inside:avoid;">
+            <td style="padding:5px 12px 5px 0;color:#718096;font-size:14px;white-space:nowrap;">${f.label}</td>
+            <td style="padding:5px 0;font-size:14px;">${document.getElementById(f.id).value}</td>
+        </tr>`).join("");
+    const cmHTML = cmRows ? `<div class="pdf-block">
+        <h4 style="margin-bottom:8px;margin-top:20px;color:#2D3748;">Comorbidity &amp; Functional Profile:</h4>
+        <table style="width:100%;border-collapse:collapse;"><tbody>${cmRows}</tbody></table></div>` : "";
+
+    const clinNotes = (document.getElementById("clinicalNotes")?.value || "").trim();
+    const clinNotesHTML = clinNotes ? `<div class="pdf-block" style="margin-top:20px;">
+        <h4 style="margin-bottom:8px;color:#2D3748;">Clinical Observations:</h4>
+        <p style="font-size:14px;line-height:1.7;color:#2D3748;white-space:pre-wrap;margin:0;">${clinNotes.replace(/</g,"&lt;").replace(/>/g,"&gt;")}</p></div>` : "";
+
+    document.getElementById("resultContent").innerHTML = `
+        <h3 style="color:${dColor};border-bottom:1px solid #E2E8F0;padding-bottom:10px;margin-top:0;">Diagnostic Status: ${diagnosis}</h3>
+        <div style="margin-top:15px;">
+            <p><b>Domain A (Social Communication):</b> ${Acount}/3 Criteria Met${aUnsure>0?` <span style="color:#C05621;font-size:14px;">(${aUnsure} unsure)</span>`:""}</p>
+            <ul style="margin-top:0;">
+                <li>A1 (Reciprocity): ${lbl(v.A1)}${srcTag('A1')}</li>
+                <li>A2 (Nonverbal): ${lbl(v.A2)}${srcTag('A2')}</li>
+                <li>A3 (Relationships): ${lbl(v.A3)}${srcTag('A3')}</li>
+            </ul>
+            <p><b>Domain B (Restricted/Repetitive Behaviors):</b> ${Bcount}/4 Criteria Met <i>(Minimum 2 Required)</i>${bUnsure>0?` <span style="color:#C05621;font-size:14px;">(${bUnsure} unsure)</span>`:""}</p>
+            <ul style="margin-top:0;">
+                <li>B1 (Repetitive Motor/Speech): ${lbl(v.B1)}${srcTag('B1')}</li>
+                <li>B2 (Routines/Rituals): ${lbl(v.B2)}${srcTag('B2')}</li>
+                <li>B3 (Restricted Interests): ${lbl(v.B3)}${srcTag('B3')}</li>
+                <li>B4 (Sensory Reactivity): ${lbl(v.B4)}${srcTag('B4')}</li>
+            </ul>
+            <p><b>Additional Criteria:</b></p>
+            <ul style="margin-top:0;margin-bottom:15px;">
+                <li>C (Early Childhood Onset): ${Cval==="met" ? "Present" : Cval==="unsure" ? "<span style='color:#C05621;font-weight:600;'>Unsure — history unclear</span>" : "Absent"}${(()=>{const o=document.getElementById('src_onset');return o&&o.value?' <span style="font-size:12px;color:#718096;">[Onset: '+o.value+']</span>':'';})()}</li>
+                <li>D (Functional Impairment): ${Dval==="met" ? "Present" : Dval==="unsure" ? "<span style='color:#C05621;font-weight:600;'>Unsure — borderline impairment</span>" : "Absent"}</li>
+                <li>E (Not better explained by ID): ${Eval==="met" ? "Satisfied — social deficits exceed developmental expectations" : Eval==="unsure" ? "<span style='color:#C05621;font-weight:600;'>Unsure — cognitive assessment pending</span>" : "Not satisfied — ID may account for deficits"}</li>
+            </ul>
+            ${specHTML}${outcomeHTML}${cars2HTML}${rfHTML}${cmHTML}${clinNotesHTML}
+        </div>
+    `;
+
+    document.getElementById("resultBox").style.display = "block";
+    document.getElementById("resultBox").scrollIntoView({ behavior: 'smooth' });
+    } catch(err) {
+        alert("Report generation error: " + err.message + "\n\nPlease check that all required fields have been filled in and try again.");
+        console.error("evaluateASD error:", err);
+    }
+}
+
+// === Evidence source toggles ===
+function setSrc(criterionId, val, btn) {
+    var row = btn.closest('.source-toggle-row, .onset-block');
+    row.querySelectorAll('.src-btn').forEach(function(b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    var h = document.getElementById('src_' + criterionId);
+    if (h) {
+        h.value = val;
+        h.dispatchEvent(new Event('change'));
+    }
+}
+
+// === Criterion / severity toggle buttons ===
+function setVal(id, val, btn) {
+    var toggle = btn.closest('.crit-toggle');
+    toggle.querySelectorAll('.crit-btn').forEach(function(b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    var h = document.getElementById(id);
+    if (h) {
+        h.value = val;
+        h.dispatchEvent(new Event('change'));
+    }
+}
+
+function srcTag(criterionId) {
+    var el = document.getElementById('src_' + criterionId);
+    var val = el ? el.value : '';
+    if (!val || val === 'Both') return '';
+    var col = (val === 'Observed') ? '#2B6CB0' : '#805AD5';
+    return ' <span style="font-size:11px;color:' + col + ';font-weight:600;">(' + val + ' only)</span>';
+}
+
+// Restore all toggle button states on page load
+document.addEventListener('DOMContentLoaded', function() {
+    // Source toggles
+    ['A1','A2','A3','B1','B2','B3','B4','onset'].forEach(function(id) {
+        var h = document.getElementById('src_' + id);
+        if (!h || !h.value) return;
+        var container = h.closest('.source-toggle-row, .onset-block');
+        if (!container) return;
+        container.querySelectorAll('.src-btn').forEach(function(b) {
+            b.classList.toggle('active', b.textContent.trim() === h.value.trim());
+        });
+    });
+    // Criterion toggles (Met/Not Met/Unsure, C/D/E, severity, CARS2 version)
+    ['A1','A2','A3','B1','B2','B3','B4','C','D','E','socialSeverity','rrbSeverity','cars2Version'].forEach(function(id) {
+        var h = document.getElementById(id);
+        if (!h || !h.value) return;
+        var toggle = h.previousElementSibling;
+        if (!toggle || !toggle.classList.contains('crit-toggle')) {
+            // Search siblings
+            var parent = h.parentElement;
+            toggle = parent ? parent.querySelector('.crit-toggle') : null;
+        }
+        if (!toggle) return;
+        toggle.querySelectorAll('.crit-btn').forEach(function(b) {
+            var match = false;
+            // For severity/cars2, data-val might differ from stored value
+            if (b.getAttribute('data-val') === h.value) match = true;
+            // For severity where stored value is long string, match by data-val prefix
+            if (!match && h.value && b.getAttribute('onclick') && b.getAttribute('onclick').indexOf(h.value) !== -1) match = true;
+            b.classList.toggle('active', match);
+        });
+    });
+});
+</script>
+
+</body>
+</html>
